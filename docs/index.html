@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ガバメントAI「源内」調査報告 — Delight株式会社</title>
+<style>
+  :root {
+    --navy: #0f1e3c;
+    --navy2: #1a2f52;
+    --blue: #1e6ec8;
+    --blue-light: #3b8fe8;
+    --cyan: #00b4d8;
+    --cyan-light: #48cae4;
+    --white: #ffffff;
+    --gray-100: #f4f7fb;
+    --gray-200: #e8edf5;
+    --gray-600: #64748b;
+    --gray-800: #1e293b;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Helvetica Neue', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: var(--gray-100);
+    color: var(--gray-800);
+    line-height: 1.7;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(15,30,60,0.96);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 56px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  nav .logo {
+    font-size: 14px; font-weight: 700; color: var(--cyan);
+    letter-spacing: 0.05em;
+  }
+  nav ul { display: flex; gap: 4px; list-style: none; }
+  nav ul li a {
+    display: block; padding: 6px 14px; border-radius: 6px;
+    color: rgba(255,255,255,0.7); font-size: 13px; text-decoration: none;
+    transition: all 0.2s;
+  }
+  nav ul li a:hover { background: rgba(255,255,255,0.1); color: white; }
+
+  /* ===== HERO ===== */
+  #hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #0d2247 50%, #1a2f52 100%);
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 100px 60px 80px;
+    position: relative; overflow: hidden;
+  }
+  #hero::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(0,180,216,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block; background: rgba(0,180,216,0.2);
+    color: var(--cyan); font-size: 12px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 6px 16px; border-radius: 100px;
+    border: 1px solid rgba(0,180,216,0.4); margin-bottom: 24px;
+  }
+  #hero h1 {
+    font-size: clamp(32px, 4vw, 52px); font-weight: 800;
+    color: white; line-height: 1.2; margin-bottom: 16px;
+    max-width: 800px;
+  }
+  #hero h1 span { color: var(--cyan); }
+  #hero .sub {
+    font-size: 18px; color: rgba(255,255,255,0.65);
+    max-width: 600px; margin-bottom: 48px;
+  }
+  .kpi-row {
+    display: flex; gap: 20px; flex-wrap: wrap;
+  }
+  .kpi-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 20px 28px; min-width: 160px;
+    backdrop-filter: blur(8px);
+    transition: transform 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-card .num {
+    font-size: 32px; font-weight: 800; color: var(--cyan);
+    line-height: 1;
+  }
+  .kpi-card .label {
+    font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 6px;
+  }
+
+  /* ===== SECTION ===== */
+  section {
+    padding: 80px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  section.full-width { max-width: none; }
+  .section-label {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--blue);
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-size: 32px; font-weight: 800;
+    color: var(--navy); margin-bottom: 12px;
+  }
+  h2 em { color: var(--blue); font-style: normal; }
+  .lead {
+    font-size: 16px; color: var(--gray-600);
+    max-width: 680px; margin-bottom: 48px; line-height: 1.8;
+  }
+
+  /* ===== DIVIDER ===== */
+  .bg-white-section { background: white; }
+  .bg-gray-section { background: var(--gray-100); }
+  .bg-navy-section {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  }
+
+  /* ===== ARCHITECTURE ===== */
+  .arch-container {
+    display: flex; flex-direction: column; gap: 4px;
+    max-width: 860px; margin: 0 auto;
+  }
+  .arch-layer {
+    border-radius: var(--radius);
+    padding: 24px 32px;
+    position: relative;
+  }
+  .arch-layer.layer-user { background: var(--gray-200); border: 2px solid var(--gray-200); }
+  .arch-layer.layer-web { background: white; border: 2px solid var(--blue); box-shadow: 0 0 0 4px rgba(30,110,200,0.08); }
+  .arch-layer.layer-api { background: white; border: 2px solid var(--cyan); box-shadow: 0 0 0 4px rgba(0,180,216,0.08); }
+  .arch-layer.layer-cloud { background: var(--gray-200); border: 2px dashed var(--gray-600); }
+  .arch-tag {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 100px; margin-bottom: 10px;
+  }
+  .arch-tag.web { background: rgba(30,110,200,0.1); color: var(--blue); }
+  .arch-tag.api { background: rgba(0,180,216,0.12); color: var(--cyan); }
+  .arch-tag.user { background: var(--gray-600); color: white; }
+  .arch-tag.cloud { background: var(--gray-600); color: white; }
+  .arch-layer h3 { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .arch-layer p { font-size: 13px; color: var(--gray-600); }
+  .arch-chips {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+  }
+  .chip {
+    font-size: 12px; padding: 4px 12px; border-radius: 100px;
+    background: var(--gray-100); border: 1px solid var(--gray-200);
+    color: var(--gray-800); white-space: nowrap;
+  }
+  .chip.blue { background: rgba(30,110,200,0.08); border-color: rgba(30,110,200,0.2); color: var(--blue); }
+  .chip.cyan { background: rgba(0,180,216,0.08); border-color: rgba(0,180,216,0.2); color: #0090b0; }
+  .arch-arrow {
+    text-align: center; font-size: 22px; color: var(--gray-600);
+    line-height: 1; padding: 2px 0;
+  }
+  .arch-arrow span {
+    font-size: 11px; color: var(--gray-600); display: block;
+    margin-top: 2px; letter-spacing: 0.05em;
+  }
+
+  /* ===== JSON CONTRACT ===== */
+  .json-split {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+    align-items: start;
+  }
+  .json-steps { display: flex; flex-direction: column; gap: 16px; }
+  .step {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: white; border-radius: var(--radius);
+    padding: 20px 22px; border: 1px solid var(--gray-200);
+    transition: box-shadow 0.2s;
+  }
+  .step:hover { box-shadow: var(--shadow); }
+  .step-num {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    background: var(--blue); color: white;
+    font-size: 14px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step h4 { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .step p { font-size: 13px; color: var(--gray-600); }
+
+  .code-box {
+    background: #0d1b2e;
+    border-radius: var(--radius);
+    padding: 28px; overflow-x: auto;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .code-box .comment { color: #4a9eff; font-size: 12px; display: block; margin-bottom: 12px; }
+  .code-box pre {
+    font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+    font-size: 13px; line-height: 1.7;
+    color: #a8d8a8;
+  }
+  .code-box .key { color: #8ab9ff; }
+  .code-box .string { color: #ffd080; }
+  .code-box .bool { color: #ff9070; }
+
+  /* ===== APPS GRID ===== */
+  .apps-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+  }
+  .app-card {
+    background: white; border-radius: var(--radius);
+    overflow: hidden; border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .app-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .app-card-header {
+    padding: 20px 24px 16px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .app-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .app-card h3 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .app-phase {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 100px;
+  }
+  .phase-short { background: rgba(16,185,129,0.1); color: #059669; }
+  .phase-mid { background: rgba(139,92,246,0.1); color: #7c3aed; }
+  .app-card-body {
+    padding: 0 24px 20px;
+    border-top: 1px solid var(--gray-200);
+    margin-top: 4px; padding-top: 16px;
+  }
+  .app-stat-row {
+    display: flex; justify-content: space-between;
+    font-size: 13px; padding: 6px 0;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .app-stat-row:last-child { border-bottom: none; }
+  .app-stat-row .label { color: var(--gray-600); }
+  .app-stat-row .value { font-weight: 600; color: var(--navy); }
+  .app-stat-row .value.green { color: var(--green); }
+  .app-stat-row .value.blue { color: var(--blue); }
+
+  .kpi-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(0,180,216,0.08));
+    border: 1px solid rgba(16,185,129,0.25); border-radius: 8px;
+    padding: 8px 14px; margin-top: 12px; font-size: 13px;
+    color: #059669; font-weight: 600;
+  }
+
+  /* ===== ROADMAP ===== */
+  .roadmap-phases {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+  }
+  .phase-block {
+    background: white; border-radius: var(--radius);
+    overflow: hidden; border: 1px solid var(--gray-200);
+  }
+  .phase-header {
+    padding: 20px 24px; font-weight: 700;
+  }
+  .phase-header .phase-num { font-size: 12px; margin-bottom: 4px; opacity: 0.8; }
+  .phase-header .phase-title { font-size: 18px; }
+  .phase-header .phase-period { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+  .phase-header.ph1 { background: linear-gradient(135deg, #059669, #10b981); color: white; }
+  .phase-header.ph2 { background: linear-gradient(135deg, #7c3aed, #8b5cf6); color: white; }
+  .phase-items { padding: 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .phase-item {
+    display: flex; gap: 12px; padding: 14px;
+    background: var(--gray-100); border-radius: 8px;
+    align-items: flex-start;
+  }
+  .phase-item-icon { font-size: 22px; flex-shrink: 0; }
+  .phase-item-content h4 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+  .phase-item-content p { font-size: 12px; color: var(--gray-600); }
+  .phase-item-meta {
+    display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap;
+  }
+  .meta-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 100px;
+    border: 1px solid currentColor;
+  }
+
+  /* ===== TIMELINE STRIP ===== */
+  .timeline-strip {
+    background: white; border-radius: var(--radius);
+    padding: 32px; margin-top: 32px;
+    border: 1px solid var(--gray-200);
+  }
+  .timeline-strip h3 {
+    font-size: 16px; font-weight: 700; color: var(--navy);
+    margin-bottom: 24px;
+  }
+  .tl-header {
+    display: grid; grid-template-columns: 180px repeat(6, 1fr);
+    gap: 4px; margin-bottom: 8px;
+  }
+  .tl-header-item {
+    text-align: center; font-size: 12px; font-weight: 700;
+    color: var(--gray-600); padding: 4px;
+  }
+  .tl-row {
+    display: grid; grid-template-columns: 180px repeat(6, 1fr);
+    gap: 4px; margin-bottom: 6px; align-items: center;
+  }
+  .tl-label {
+    font-size: 12px; color: var(--gray-800); font-weight: 500;
+    padding-right: 8px;
+  }
+  .tl-cell { height: 28px; border-radius: 4px; }
+  .tl-cell.active { opacity: 1; }
+  .tl-cell.inactive { opacity: 0; background: transparent !important; }
+  .tl-section-label {
+    font-size: 11px; font-weight: 700; color: white;
+    text-align: center; line-height: 28px;
+  }
+
+  /* ===== TECH GRID ===== */
+  .tech-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .tech-card {
+    background: white; border-radius: var(--radius);
+    padding: 20px; border: 1px solid var(--gray-200);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .tech-icon {
+    width: 40px; height: 40px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+    background: var(--gray-100);
+  }
+  .tech-card h4 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .tech-card p { font-size: 12px; color: var(--gray-600); line-height: 1.5; }
+
+  /* ===== NEXT ACTIONS ===== */
+  .actions-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  }
+  .action-col { display: flex; flex-direction: column; gap: 12px; }
+  .action-header {
+    padding: 14px 18px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 700; color: white;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .action-header.now { background: var(--red); }
+  .action-header.month1 { background: var(--orange); }
+  .action-header.month3 { background: var(--blue); }
+  .action-item {
+    background: white; border-radius: var(--radius-sm);
+    padding: 14px 16px; border: 1px solid var(--gray-200);
+    font-size: 13px; color: var(--gray-800); line-height: 1.6;
+    display: flex; gap: 10px;
+  }
+  .action-item::before { content: '☐'; flex-shrink: 0; color: var(--gray-600); }
+
+  /* ===== SUMMARY BOX ===== */
+  .summary-box {
+    background: linear-gradient(135deg, var(--navy) 0%, #0d2247 100%);
+    border-radius: var(--radius);
+    padding: 48px 56px;
+    position: relative; overflow: hidden;
+  }
+  .summary-box::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,180,216,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .summary-box h2 { color: white; margin-bottom: 8px; }
+  .summary-box .lead { color: rgba(255,255,255,0.65); margin-bottom: 36px; }
+  .summary-points { display: flex; flex-direction: column; gap: 14px; }
+  .summary-point {
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .sp-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(0,180,216,0.2); border: 1px solid rgba(0,180,216,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .summary-point p { font-size: 15px; color: rgba(255,255,255,0.85); line-height: 1.6; }
+  .summary-point p strong { color: var(--cyan); }
+
+  /* ===== TABLE ===== */
+  .styled-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 14px; border-radius: var(--radius);
+    overflow: hidden; border: 1px solid var(--gray-200);
+  }
+  .styled-table th {
+    background: var(--navy); color: white;
+    padding: 12px 16px; text-align: left;
+    font-weight: 600; font-size: 13px;
+  }
+  .styled-table td {
+    padding: 12px 16px; border-bottom: 1px solid var(--gray-200);
+    vertical-align: top;
+  }
+  .styled-table tr:nth-child(even) td { background: var(--gray-100); }
+  .styled-table tr:last-child td { border-bottom: none; }
+
+  /* ===== IMPACT BOX ===== */
+  .impact-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .impact-card {
+    background: white; border-radius: var(--radius);
+    padding: 24px; border: 1px solid var(--gray-200);
+    text-align: center;
+  }
+  .impact-card .impact-num {
+    font-size: 36px; font-weight: 800; line-height: 1;
+    margin-bottom: 8px;
+  }
+  .impact-card .impact-label { font-size: 13px; color: var(--gray-600); margin-bottom: 8px; }
+  .impact-card .impact-note { font-size: 12px; color: var(--gray-600); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--navy);
+    text-align: center; padding: 32px;
+    color: rgba(255,255,255,0.4); font-size: 13px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    nav ul { display: none; }
+    #hero { padding: 80px 24px 60px; }
+    section { padding: 60px 24px; }
+    .json-split { grid-template-columns: 1fr; }
+    .roadmap-phases { grid-template-columns: 1fr; }
+    .actions-grid { grid-template-columns: 1fr; }
+    .impact-row { grid-template-columns: 1fr; }
+    .tl-header, .tl-row { grid-template-columns: 140px repeat(6, 1fr); }
+  }
+
+  /* ===== USE CASE TABS ===== */
+  .uc-tab {
+    padding: 10px 20px; border-radius: 100px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.7);
+    transition: all 0.2s;
+  }
+  .uc-tab.active, .uc-tab:hover {
+    background: var(--cyan); color: var(--navy); border-color: var(--cyan);
+  }
+  .uc-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius); overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .uc-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+  .uc-card-header {
+    padding: 18px 22px; display: flex; gap: 14px; align-items: center;
+  }
+  .uc-dept { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.7); letter-spacing: 0.08em; text-transform: uppercase; }
+  .uc-title-sm { font-size: 16px; font-weight: 800; color: white; }
+  .uc-card-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+  .uc-item { border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 12px; }
+  .uc-item:last-of-type { border-bottom: none; padding-bottom: 0; }
+  .uc-item-name { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.9); margin-bottom: 4px; }
+  .uc-item-desc { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.65; }
+  .uc-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .uc-tag {
+    font-size: 11px; padding: 3px 9px; border-radius: 100px;
+    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.65);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .uc-tag.easy { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.3); }
+  .uc-tag.medium { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
+  .uc-tag.hard { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.3); }
+
+  /* scroll reveal */
+  .reveal {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">GenAI 源内 × Delight</div>
+  <ul>
+    <li><a href="#overview">概要</a></li>
+    <li><a href="#architecture">アーキテクチャ</a></li>
+    <li><a href="#json-contract">JSON契約</a></li>
+    <li><a href="#apps">作れるもの</a></li>
+    <li><a href="#usecases">活用例</a></li>
+    <li><a href="#techeval">技術評価</a></li>
+    <li><a href="#roadmap">ロードマップ</a></li>
+    <li><a href="#actions">次のアクション</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="full-width">
+  <div class="hero-tag">デジタル庁 OSS 調査報告 2026-04-27</div>
+  <h1>ガバメントAI「<span>源内</span>」で<br>Delightは何ができるか</h1>
+  <p class="sub">デジタル庁がOSS公開したAIアプリ基盤を徹底解析。政府本番稼働済みのアーキテクチャを流用し、SES事業のAIネイティブ転換を最短で実現するための設計書・実装計画を7本作成した。</p>
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="num">2週</div><div class="label">PoC開始できる最短日数</div></div>
+    <div class="kpi-card"><div class="num">月20万</div><div class="label">Phase 1 完了時のコスト削減</div></div>
+    <div class="kpi-card"><div class="num">ARR 500万</div><div class="label">12ヶ月後のSaaS収益目標</div></div>
+    <div class="kpi-card"><div class="num">6本</div><div class="label">Delight向け開発AIアプリ</div></div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<div class="bg-white-section">
+<section id="overview">
+  <div class="section-label">What is GenAI</div>
+  <h2>源内とは何か、<em>体系的に</em>理解する</h2>
+  <p class="lead">源内（GenAI）はデジタル庁が開発したAIアプリプラットフォーム。重要なのは「何を解決しているか」を理解することで、Delightへの転用イメージが明確になる。</p>
+
+  <div class="impact-row reveal">
+    <div class="impact-card">
+      <div class="impact-num" style="color: var(--blue)">🏛</div>
+      <div class="impact-label">政府本番稼働済み</div>
+      <div class="impact-note">行政職員が実際に使っている実証済みアーキテクチャ。品質・セキュリティが政府水準でクリア済み。</div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-num" style="color: var(--cyan)">📋</div>
+      <div class="impact-label">JSONを書くだけでアプリ追加</div>
+      <div class="impact-note">「JSON契約パターン」により、管理者がJSONを1本登録するだけでUIが自動生成される。開発コスト激減。</div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-num" style="color: var(--green)">☁️</div>
+      <div class="impact-label">AWS/Azure/GCPすべて対応</div>
+      <div class="impact-note">3クラウドのAI APIテンプレートがOSSで公開済み。Delightの既存インフラに合わせて選択できる。</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 40px;">
+    <h3 style="font-size: 18px; color: var(--navy); margin-bottom: 20px;">源内が解決している本質的な課題</h3>
+    <table class="styled-table reveal">
+      <thead><tr><th>課題</th><th>源内の解決策</th><th>Delightへの意味</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>AIアプリを追加するたびに開発コストがかかる</td>
+          <td>JSON契約パターン：JSONを1本書くだけでUI・API連携が完成</td>
+          <td>新しいAIアプリを週単位で追加できる</td>
+        </tr>
+        <tr>
+          <td>複数部署・チームへの展開が複雑</td>
+          <td>Cognito + DynamoDBによるマルチテナント管理</td>
+          <td>SaaS展開時に顧客ごとの分離が即対応可能</td>
+        </tr>
+        <tr>
+          <td>AI処理の長時間実行でUXが悪化する</td>
+          <td>同期/非同期の自動切り替え + バックオフポーリング</td>
+          <td>スキルシートPDF生成など重い処理でも安定動作</td>
+        </tr>
+        <tr>
+          <td>クラウドベンダーロックインのリスク</td>
+          <td>AWS / Azure / GCP 3クラウドのテンプレートを並列提供</td>
+          <td>GCPのBigQuery RAGをDelight既存インフラに移植可能</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</div>
+
+<!-- ARCHITECTURE -->
+<div class="bg-gray-section">
+<section id="architecture">
+  <div class="section-label">System Architecture</div>
+  <h2>2層アーキテクチャを<em>図解</em>する</h2>
+  <p class="lead">源内は「UIインターフェース層（genai-web）」と「AI処理層（genai-ai-api）」に明確に分離されている。この分離こそがDelightにとっての最大の流用ポイント。</p>
+
+  <div class="arch-container reveal">
+
+    <div class="arch-layer layer-user">
+      <span class="arch-tag user">ユーザー</span>
+      <h3>行政職員 / Delightの場合：営業・エンジニア</h3>
+      <p>ブラウザからReact SPAにアクセスし、AIアプリを選んでフォームを入力・実行する</p>
+    </div>
+
+    <div class="arch-arrow">↓↑<span>HTTP / CloudFront</span></div>
+
+    <div class="arch-layer layer-web">
+      <span class="arch-tag web">genai-web（UIインターフェース層）</span>
+      <h3>📦 repos/genai-web — clone済み</h3>
+      <p>React SPA + AWS Lambda（Node.js/TypeScript）。ユーザー認証・チーム管理・AIアプリ管理・履歴管理を担当</p>
+      <div class="arch-chips">
+        <span class="chip blue">CloudFront + S3</span>
+        <span class="chip blue">Amazon Cognito（SAML対応）</span>
+        <span class="chip blue">API Gateway + Lambda ×50以上</span>
+        <span class="chip blue">DynamoDB（マルチテナント）</span>
+        <span class="chip blue">Amazon Bedrock（汎用AI）</span>
+        <span class="chip blue">AWS CDK v2（IaC）</span>
+      </div>
+    </div>
+
+    <div class="arch-arrow">↓↑<span>REST API（x-api-key認証）/ 同期・非同期</span></div>
+
+    <div class="arch-layer layer-api">
+      <span class="arch-tag api">genai-ai-api（AI処理層）</span>
+      <h3>📦 repos/genai-ai-api — clone済み</h3>
+      <p>業務特化AIアプリ群。各省庁のデータ・業務ロジックを内包するマイクロサービス。3クラウド対応テンプレートがOSS公開済み</p>
+      <div class="arch-chips">
+        <span class="chip cyan">AWS：query-expansion-RAG（CDK + Lambda + Bedrock）</span>
+        <span class="chip cyan">Azure：genai-azure（vLLM + クエリ拡張）</span>
+        <span class="chip cyan">GCP：lawsy-custom-bq（BigQuery + Gemini RAG）</span>
+      </div>
+    </div>
+
+    <div class="arch-arrow">↕<span>各クラウドのAI API（Bedrock / Azure OpenAI / Vertex AI）</span></div>
+
+    <div class="arch-layer layer-cloud">
+      <span class="arch-tag cloud">クラウドAI基盤</span>
+      <h3>AWS Bedrock / Azure OpenAI / GCP Vertex AI / Anthropic Claude API</h3>
+      <p>推論エンジン。Delightの場合、既存でClaude APIを使用中 → そのまま流用可能</p>
+    </div>
+
+  </div>
+
+  <div style="margin-top: 32px; background: rgba(30,110,200,0.06); border: 1px solid rgba(30,110,200,0.2); border-radius: var(--radius); padding: 20px 24px; max-width: 860px; margin-left: auto; margin-right: auto;">
+    <strong style="color: var(--blue)">💡 Delightにとって重要な点</strong>
+    <p style="font-size: 14px; color: var(--gray-800); margin-top: 8px;">
+    genai-webはそのまま社内デプロイできる完成品。genai-ai-apiはDelight用AIアプリを「差し込む」ための土台。<strong>Delightは「genai-ai-api側に業務特化アプリを追加する作業」だけに集中すればよい。</strong>
+    </p>
+  </div>
+</section>
+</div>
+
+<!-- JSON CONTRACT -->
+<div class="bg-white-section">
+<section id="json-contract">
+  <div class="section-label">Core Mechanism</div>
+  <h2>最重要発見：<em>JSON契約パターン</em></h2>
+  <p class="lead">源内の核心技術。このパターンを理解することが、Delightでのスピーディな展開に直結する。</p>
+
+  <div class="json-split reveal">
+    <div>
+      <div class="json-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h4>管理者がJSONを1本登録</h4>
+            <p>AIアプリの定義をJSONで書いてチーム管理画面に登録。コード不要。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h4>フォームUIが自動生成される</h4>
+            <p>text / textarea / select / checkbox / file などのコンポーネントがJSONから即座にレンダリングされる。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h4>入力値がAI APIに自動ルーティング</h4>
+            <p>フォーム入力値が <code style="background: var(--gray-100); padding: 2px 6px; border-radius: 4px; font-size: 12px;">{"inputs": {...}}</code> 形式でバックエンドAPIへ自動送信。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <h4>同期 / 非同期を自動切り替え</h4>
+            <p>即時応答なら同期、PDF生成など重い処理は非同期ポーリング（30秒→1分→5分バックオフ）に自動切り替わる。</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px;">
+        <h3 style="font-size: 15px; color: var(--navy); margin-bottom: 14px;">利用可能な8コンポーネント</h3>
+        <div class="arch-chips">
+          <span class="chip blue">text（1行テキスト）</span>
+          <span class="chip blue">textarea（複数行）</span>
+          <span class="chip blue">number（数値）</span>
+          <span class="chip blue">select（選択肢）</span>
+          <span class="chip blue">checkbox（チェック）</span>
+          <span class="chip blue">radio（ラジオ）</span>
+          <span class="chip blue">date（日付）</span>
+          <span class="chip blue">file（ファイル）</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="code-box">
+        <span class="comment">// この14行のJSONだけでAIアプリが1本完成する（スキルシート生成の例）</span>
+        <pre>{
+  <span class="key">"name"</span>: {
+    <span class="key">"title"</span>: <span class="string">"氏名"</span>,
+    <span class="key">"type"</span>: <span class="string">"text"</span>,
+    <span class="key">"required"</span>: <span class="bool">true</span>
+  },
+  <span class="key">"skills"</span>: {
+    <span class="key">"title"</span>: <span class="string">"主要スキル"</span>,
+    <span class="key">"type"</span>: <span class="string">"textarea"</span>
+  },
+  <span class="key">"output_format"</span>: {
+    <span class="key">"title"</span>: <span class="string">"出力形式"</span>,
+    <span class="key">"type"</span>: <span class="string">"select"</span>,
+    <span class="key">"items"</span>: [
+      { <span class="key">"title"</span>: <span class="string">"SES標準"</span>, <span class="key">"value"</span>: <span class="string">"ses"</span> },
+      { <span class="key">"title"</span>: <span class="string">"SI向け"</span>, <span class="key">"value"</span>: <span class="string">"si"</span> }
+    ]
+  }
+}</pre>
+      </div>
+
+      <div style="background: rgba(0,180,216,0.06); border: 1px solid rgba(0,180,216,0.2); border-radius: 10px; padding: 16px 18px; margin-top: 16px;">
+        <p style="font-size: 13px; color: var(--gray-800);"><strong style="color: #0090b0;">Delightへの転用イメージ：</strong><br>
+        このJSONパターンを採用すれば、エンジニアは「AIロジックだけ」に集中できる。フォームUIの実装工数がほぼゼロになる。新しいAIアプリの追加が1日単位で可能になる。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- APPS -->
+<div class="bg-gray-section">
+<section id="apps">
+  <div class="section-label">What Delight Can Build</div>
+  <h2>Delightが<em>作れるもの</em>：6本のAIアプリ</h2>
+  <p class="lead">源内の設計を参照実装として、Delightが最優先で開発すべきAIアプリを特定した。短期3本で社内業務を効率化、中期3本でSaaS収益源を作る。</p>
+
+  <div class="apps-grid reveal">
+
+    <div class="app-card">
+      <div class="app-card-header">
+        <div class="app-icon" style="background: rgba(16,185,129,0.1);">📄</div>
+        <div>
+          <span class="app-phase phase-short">短期① 〜2ヶ月</span>
+          <h3>スキルシート・職務経歴書ジェネレーター</h3>
+        </div>
+      </div>
+      <div class="app-card-body">
+        <div class="app-stat-row"><span class="label">現状の工数</span><span class="value">1件 60分</span></div>
+        <div class="app-stat-row"><span class="label">AI後の工数</span><span class="value green">10分（83%削減）</span></div>
+        <div class="app-stat-row"><span class="label">月次適用件数</span><span class="value">30件</span></div>
+        <div class="app-stat-row"><span class="label">実装コスト</span><span class="value blue">2週間（PoC）</span></div>
+        <div class="kpi-badge">💰 月7.5万円削減</div>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-card-header">
+        <div class="app-icon" style="background: rgba(30,110,200,0.1);">🎙️</div>
+        <div>
+          <span class="app-phase phase-short">短期② 〜2ヶ月</span>
+          <h3>面談議事録の自動要約・スキル抽出</h3>
+        </div>
+      </div>
+      <div class="app-card-body">
+        <div class="app-stat-row"><span class="label">現状の工数</span><span class="value">面談後 30分の整理</span></div>
+        <div class="app-stat-row"><span class="label">AI後の工数</span><span class="value green">5分（83%削減）</span></div>
+        <div class="app-stat-row"><span class="label">スキルDB登録率</span><span class="value green">30% → 90%</span></div>
+        <div class="app-stat-row"><span class="label">実装コスト</span><span class="value blue">3週間</span></div>
+        <div class="kpi-badge">🔗 中期マッチングAIの基盤にもなる</div>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-card-header">
+        <div class="app-icon" style="background: rgba(245,158,11,0.1);">✍️</div>
+        <div>
+          <span class="app-phase phase-short">短期③ 〜2ヶ月</span>
+          <h3>顧客向け文書トンマナチェッカー</h3>
+        </div>
+      </div>
+      <div class="app-card-body">
+        <div class="app-stat-row"><span class="label">現状の工数</span><span class="value">チェック 15分/件</span></div>
+        <div class="app-stat-row"><span class="label">AI後の工数</span><span class="value green">2分（87%削減）</span></div>
+        <div class="app-stat-row"><span class="label">月次適用件数</span><span class="value">100件</span></div>
+        <div class="app-stat-row"><span class="label">実装コスト</span><span class="value blue">1週間（最軽量）</span></div>
+        <div class="kpi-badge">💰 月6.5万円削減</div>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-card-header">
+        <div class="app-icon" style="background: rgba(139,92,246,0.1);">⚖️</div>
+        <div>
+          <span class="app-phase phase-mid">中期① 3〜6ヶ月</span>
+          <h3>契約書条項リスクチェッカー</h3>
+        </div>
+      </div>
+      <div class="app-card-body">
+        <div class="app-stat-row"><span class="label">現状の工数</span><span class="value">1件 1〜2時間</span></div>
+        <div class="app-stat-row"><span class="label">AI後の工数</span><span class="value green">5分（95%削減）</span></div>
+        <div class="app-stat-row"><span class="label">参照実装</span><span class="value blue">lawsy-custom-bq（GCP）</span></div>
+        <div class="app-stat-row"><span class="label">実装コスト</span><span class="value blue">6週間</span></div>
+        <div class="kpi-badge">📈 SaaS化で ARR 100万円/6ヶ月</div>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-card-header">
+        <div class="app-icon" style="background: rgba(139,92,246,0.1);">🔍</div>
+        <div>
+          <span class="app-phase phase-mid">中期② 3〜6ヶ月</span>
+          <h3>過去案件・提案書ナレッジ検索RAG</h3>
+        </div>
+      </div>
+      <div class="app-card-body">
+        <div class="app-stat-row"><span class="label">解決する課題</span><span class="value">提案書が埋もれている</span></div>
+        <div class="app-stat-row"><span class="label">期待効果</span><span class="value green">営業勝率 +10〜20%</span></div>
+        <div class="app-stat-row"><span class="label">参照実装</span><span class="value blue">AWS query-expansion-RAG</span></div>
+        <div class="app-stat-row"><span class="label">実装コスト</span><span class="value blue">4週間</span></div>
+        <div class="kpi-badge">🔗 マッチングAIのナレッジ層にも統合可</div>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <div class="app-card-header">
+        <div class="app-icon" style="background: rgba(139,92,246,0.1);">🤝</div>
+        <div>
+          <span class="app-phase phase-mid">中期③ 3〜6ヶ月</span>
+          <h3>SES要員マッチングAI（収益性予測付き）</h3>
+        </div>
+      </div>
+      <div class="app-card-body">
+        <div class="app-stat-row"><span class="label">解決する課題</span><span class="value">担当者の記憶頼りの配置</span></div>
+        <div class="app-stat-row"><span class="label">期待効果</span><span class="value green">稼働率 +3〜5%</span></div>
+        <div class="app-stat-row"><span class="label">収益換算</span><span class="value green">月額 +45〜75万円</span></div>
+        <div class="app-stat-row"><span class="label">前提</span><span class="value blue">短期①のスキルDBに依存</span></div>
+        <div class="kpi-badge">🔗 短期①→②→中期③の連鎖で最大効果</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</div>
+
+<!-- USE CASES -->
+<div class="bg-navy-section" id="usecases-wrap">
+<section id="usecases" style="max-width:1200px;margin:0 auto;padding:80px 60px;">
+  <div class="section-label" style="color:var(--cyan)">Beyond Delight — Universal Use Cases</div>
+  <h2 style="color:white;margin-bottom:12px;">バックオフィス＆エンジニアリングで<em>できること</em></h2>
+  <p class="lead" style="color:rgba(255,255,255,0.6);margin-bottom:48px;">源内のJSON契約パターン＋マイクロサービス構造は、業種・業務問わず応用できる。Delight以外の企業でも「JSONを1本書くだけで業務AIが追加できる」土台として転用可能。</p>
+
+  <!-- TAB SWITCHER -->
+  <div style="display:flex;gap:8px;margin-bottom:32px;flex-wrap:wrap;" id="uc-tabs">
+    <button class="uc-tab active" data-target="backoffice" onclick="switchTab(this,'backoffice')">🏢 バックオフィス業務</button>
+    <button class="uc-tab" data-target="engineering" onclick="switchTab(this,'engineering')">⚙️ エンジニアリング</button>
+  </div>
+
+  <!-- BACKOFFICE -->
+  <div id="tab-backoffice" class="uc-panel">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px;">
+
+      <!-- HR -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#0891b2,#06b6d4);">
+          <span style="font-size:26px;">👥</span>
+          <div><div class="uc-dept">人事・採用</div><div class="uc-title-sm">HR</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 採用JD（職務記述書）生成</div>
+            <div class="uc-item-desc">役職・スキル要件を入力 → 媒体別に最適化されたJDを自動生成。Wantedly・LinkedIn・自社HPの文体に分けて出力。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 面接評価シート自動作成</div>
+            <div class="uc-item-desc">面接メモ（自由記述）を入力 → スキル・文化適合・懸念事項を構造化。全面接官が同じ基準で評価できる。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 入社オンボーディングFAQ</div>
+            <div class="uc-item-desc">「有休どうやって申請する？」「Slackのチャンネルルールは？」などを社内規程RAGで即答。HR担当への質問量を80%削減。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 人事評価フィードバック補助</div>
+            <div class="uc-item-desc">上司が書いた評価コメントを入力 → 「建設的か」「具体的か」「法的リスクがないか」をチェックして修正案を提示。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">textarea</span><span class="uc-tag">select</span><span class="uc-tag">同期処理</span><span class="uc-tag easy">難易度：低</span></div>
+        </div>
+      </div>
+
+      <!-- Finance -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#059669,#10b981);">
+          <span style="font-size:26px;">💴</span>
+          <div><div class="uc-dept">経理・財務</div><div class="uc-title-sm">Finance</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 請求書・領収書データ抽出</div>
+            <div class="uc-item-desc">PDFをアップロード → 取引先・金額・日付・勘定科目を自動抽出してCSV出力。経費精算の手入力工数を90%削減。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 月次報告書ナラティブ生成</div>
+            <div class="uc-item-desc">数値データ（売上・費用・予実差異）を入力 → 「先月比+12%は主に○○が要因…」という経営報告用の文章を自動生成。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 予算超過アラート分析</div>
+            <div class="uc-item-desc">予算vs実績のCSVを渡す → 超過原因を自然言語で解説＋来月の推奨削減アクションを提示。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 経費精算ルールチェッカー</div>
+            <div class="uc-item-desc">申請内容を入力 → 社内規程RAGと照合し「交通費上限超過」「領収書不要の金額」などを即座に指摘。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">file（PDF/CSV）</span><span class="uc-tag">number</span><span class="uc-tag">非同期処理</span><span class="uc-tag medium">難易度：中</span></div>
+        </div>
+      </div>
+
+      <!-- Legal -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6);">
+          <span style="font-size:26px;">⚖️</span>
+          <div><div class="uc-dept">法務・コンプライアンス</div><div class="uc-title-sm">Legal</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ NDA・秘密保持契約 レビュー</div>
+            <div class="uc-item-desc">NDAをアップロード → 不利条項（一方的な開示義務・期間無制限・対象範囲が広すぎ）をHIGH/MEDIUM/LOWで分類して指摘。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 社内規程・ポリシー更新チェック</div>
+            <div class="uc-item-desc">新しい法令・通達の要点を入力 → 既存社内規程RAGと照合し「更新が必要な箇所」を自動ピックアップ。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 法的リスク文書スクリーニング</div>
+            <div class="uc-item-desc">提案書・マーケ資料をアップロード → 景表法・著作権・個人情報保護法などの観点でリスク箇所を事前検出。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 法令条文Q&A（lawsy-custom-bq転用）</div>
+            <div class="uc-item-desc">e-Gov法令データをBigQueryにインデックス → 「○○法第△条の解釈は？」に引用リンク付きで即答。デジタル庁で本番稼働済み。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">file（PDF）</span><span class="uc-tag">textarea</span><span class="uc-tag">RAG</span><span class="uc-tag hard">難易度：高</span></div>
+        </div>
+      </div>
+
+      <!-- General Affairs -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#d97706,#f59e0b);">
+          <span style="font-size:26px;">🏠</span>
+          <div><div class="uc-dept">総務・庶務</div><div class="uc-title-sm">General Affairs</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 社内FAQ・規程検索RAG</div>
+            <div class="uc-item-desc">「在宅勤務の申請方法は？」「慶弔見舞金の基準は？」に社内規程を参照しながら即答。総務担当の電話・Slack問い合わせを大幅削減。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 会議議事録テンプレート生成</div>
+            <div class="uc-item-desc">会議の目的・参加者・決定事項を入力 → 標準テンプレートに沿った議事録ドラフトを自動生成。書記担当の工数を60%削減。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 旅費・出張申請ヘルパー</div>
+            <div class="uc-item-desc">出張先・日程・交通手段を入力 → 旅費規程と照合しながら申請書のドラフトを自動生成。源内の「旅費管理ヘルプ」と同設計。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 備品・施設利用申請ドラフト</div>
+            <div class="uc-item-desc">使用日時・目的・必要備品を選択式フォームで入力 → 承認申請書を自動作成。JSON契約のselectコンポーネントで即実装可能。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">text</span><span class="uc-tag">select</span><span class="uc-tag">RAG</span><span class="uc-tag easy">難易度：低〜中</span></div>
+        </div>
+      </div>
+
+      <!-- Sales / Marketing -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#dc2626,#ef4444);">
+          <span style="font-size:26px;">📣</span>
+          <div><div class="uc-dept">営業・マーケティング</div><div class="uc-title-sm">Sales & Marketing</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 提案書・ソリューション概要ドラフト</div>
+            <div class="uc-item-desc">顧客業種・課題・予算感を入力 → 過去案件RAGから類似事例を参照しながら提案書のストーリーラインを自動生成。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 商談メール文面生成</div>
+            <div class="uc-item-desc">顧客名・商談ステータス・次のアクションを入力 → フォローアップメールを3パターン（ていねい/フレンドリー/短文）で生成。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 競合比較レポート生成</div>
+            <div class="uc-item-desc">競合製品名・比較軸（価格/機能/サポート）を選択 → 社内ナレッジRAGと組み合わせて「自社の優位ポイント」を整理したレポートを生成。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ LP・広告コピー生成</div>
+            <div class="uc-item-desc">製品特徴・ターゲット・訴求軸を入力 → PASフレーム・AIDA・ベネフィット訴求の3パターンでコピーを自動生成。A/Bテスト素材として活用。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">textarea</span><span class="uc-tag">select</span><span class="uc-tag">RAG</span><span class="uc-tag easy">難易度：低</span></div>
+        </div>
+      </div>
+
+      <!-- CS -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#0369a1,#0ea5e9);">
+          <span style="font-size:26px;">🎧</span>
+          <div><div class="uc-dept">カスタマーサポート</div><div class="uc-title-sm">Customer Support</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 問い合わせ回答ドラフト生成</div>
+            <div class="uc-item-desc">受信したメール文面を貼り付け → 過去回答データRAGを参照しながら返信ドラフトを自動生成。回答品質の均一化＋新人即戦力化。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 問い合わせ分類・エスカレーション判定</div>
+            <div class="uc-item-desc">問い合わせ内容を入力 → 緊急度・カテゴリ・担当部署を自動分類。SLAを超えそうな件をリアルタイムで検出してアラート。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ クレーム・ネガティブ表現検出</div>
+            <div class="uc-item-desc">チケット本文を入力 → 感情分析でクレームレベルを判定。「謝罪優先」「事実確認優先」など対応戦略まで提示。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ FAQ自動更新提案</div>
+            <div class="uc-item-desc">直近1ヶ月の問い合わせログを入力 → 頻出質問パターンを抽出し「FAQに追加すべき項目」と回答案をセットで提示。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">textarea</span><span class="uc-tag">file（CSV）</span><span class="uc-tag">RAG</span><span class="uc-tag medium">難易度：中</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ENGINEERING -->
+  <div id="tab-engineering" class="uc-panel" style="display:none;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px;">
+
+      <!-- Code Review -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6);">
+          <span style="font-size:26px;">🔍</span>
+          <div><div class="uc-dept">コードレビュー</div><div class="uc-title-sm">Code Review</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ PRレビューアシスタント</div>
+            <div class="uc-item-desc">diff（変更内容）を貼り付け → バグ・セキュリティリスク・パフォーマンス問題をCRITICAL/HIGH/MEDIUMで分類して指摘。GitHubコメントへの貼り付けそのまま使えるフォーマットで出力。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ セキュリティスキャン補助</div>
+            <div class="uc-item-desc">ファイルをアップロード → OWASP Top 10（SQLインジェクション・XSS・認証欠陥など）の観点でリスク箇所を検出。SASTs/DASTsの前段フィルタとして活用。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ コーディング規約チェッカー</div>
+            <div class="uc-item-desc">コードと自社規約PDFをアップロード → 命名規則・関数長・コメントポリシーへの違反箇所を自動検出。Linterでは拾えない意味的な違反も検知。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">textarea/file</span><span class="uc-tag">select（言語）</span><span class="uc-tag">同期処理</span><span class="uc-tag easy">難易度：低</span></div>
+        </div>
+      </div>
+
+      <!-- Docs -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#065f46,#10b981);">
+          <span style="font-size:26px;">📝</span>
+          <div><div class="uc-dept">ドキュメント自動生成</div><div class="uc-title-sm">Docs Generation</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ API仕様書自動生成（OpenAPI）</div>
+            <div class="uc-item-desc">コード（Expressルーター・FastAPI等）を貼り付け → OpenAPI 3.0形式のYAMLを自動生成。Swagger UIでそのまま公開できる品質で出力。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ README / CHANGELOGドラフト</div>
+            <div class="uc-item-desc">gitログ・コード変更内容を入力 → Conventional Commitsに沿ったCHANGELOGと、セットアップ手順を含むREADMEを自動生成。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ コメント・docstring自動付与</div>
+            <div class="uc-item-desc">関数・クラスのコードを貼り付け → JSDoc/PyDoc形式で「何をするか」「引数の意味」「戻り値」を正確に記述したdocstringを生成。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ アーキテクチャ説明書生成</div>
+            <div class="uc-item-desc">インフラ構成（terraform/CDKコード）を入力 → Mermaid図＋自然言語解説のアーキテクチャドキュメントを自動生成。新メンバーの学習コストを大幅削減。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">textarea/file</span><span class="uc-tag">select（フレームワーク）</span><span class="uc-tag">非同期処理</span><span class="uc-tag easy">難易度：低</span></div>
+        </div>
+      </div>
+
+      <!-- Testing -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#92400e,#f59e0b);">
+          <span style="font-size:26px;">🧪</span>
+          <div><div class="uc-dept">テスト自動生成</div><div class="uc-title-sm">Test Generation</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ ユニットテストスキャフォールド</div>
+            <div class="uc-item-desc">関数コードを入力 → Jest/pytest/Go testing形式でユニットテストを自動生成。正常系・異常系・エッジケースをカバーするテストケースをセットで出力。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ E2Eシナリオ生成（Playwright/Cypress）</div>
+            <div class="uc-item-desc">画面仕様・ユーザーフローを自然言語で入力 → PlaywrightまたはCypressのテストコードを自動生成。QAエンジニアのシナリオ作成工数を70%削減。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ テストカバレッジ分析レポート</div>
+            <div class="uc-item-desc">カバレッジレポート（JSON/HTML）をアップロード → 「カバレッジが低いモジュールのリスク分析」と「優先的にテストを追加すべき箇所」をレポート化。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">textarea/file</span><span class="uc-tag">select（言語/FW）</span><span class="uc-tag">同期処理</span><span class="uc-tag easy">難易度：低</span></div>
+        </div>
+      </div>
+
+      <!-- Incident -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#991b1b,#ef4444);">
+          <span style="font-size:26px;">🚨</span>
+          <div><div class="uc-dept">インシデント対応</div><div class="uc-title-sm">Incident Response</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ アラートトリアージ補助</div>
+            <div class="uc-item-desc">CloudWatch/Datadog/Sentryのアラートログを貼り付け → 「真のインシデントか誤検知か」を判定し、類似過去インシデントRAGを参照して対処法を提示。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 障害報告書（ポストモーテム）ドラフト</div>
+            <div class="uc-item-desc">タイムライン・原因・対処内容を箇条書きで入力 → Google SRE形式のポストモーテムを自動生成。「発生・検知・対応・根本原因・再発防止策」の構造で出力。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ ログ異常検出・解析</div>
+            <div class="uc-item-desc">直近のアプリケーションログ（テキスト）をアップロード → 異常パターン・エラー頻度・スパイクのタイミングを自然言語で解説。原因仮説を3つ提示。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ ステータスページ・障害通知文生成</div>
+            <div class="uc-item-desc">影響範囲・サービス名・暫定対処状況を入力 → ユーザー向けStatusページのメッセージとSlack通知文を同時生成。パニック防止の適切なトーンで出力。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">textarea/file</span><span class="uc-tag">select（重大度）</span><span class="uc-tag">RAG</span><span class="uc-tag medium">難易度：中</span></div>
+        </div>
+      </div>
+
+      <!-- Migration / Architecture -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#4c1d95,#8b5cf6);">
+          <span style="font-size:26px;">🏗️</span>
+          <div><div class="uc-dept">技術調査・アーキテクチャ</div><div class="uc-title-sm">Architecture & Research</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 技術選定レポート自動生成</div>
+            <div class="uc-item-desc">「React vs Vue」「PostgreSQL vs DynamoDB」など比較対象と評価軸（パフォーマンス/コスト/学習コスト）を入力 → 比較表＋推奨結論のレポートを生成。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ コードマイグレーション補助</div>
+            <div class="uc-item-desc">移行元コード（JavaScript→TypeScript、Python2→3、旧FW→新FW）を入力 → 変換後コード＋「注意が必要な破壊的変更箇所」を一覧で出力。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ 依存パッケージ脆弱性レポート</div>
+            <div class="uc-item-desc">package.json/requirements.txtをアップロード → 既知のCVE・非推奨パッケージ・ライセンス問題を検出し、代替パッケージと移行コストを提示。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ RFC・技術設計書ドラフト生成</div>
+            <div class="uc-item-desc">「やりたいこと」を箇条書きで入力 → RFC形式（背景・提案・代替案・トレードオフ・実装計画）のドラフトを自動生成。チーム議論のたたき台を即座に作成。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">textarea/file</span><span class="uc-tag">select（言語）</span><span class="uc-tag">非同期処理</span><span class="uc-tag medium">難易度：中</span></div>
+        </div>
+      </div>
+
+      <!-- Developer Onboarding -->
+      <div class="uc-card">
+        <div class="uc-card-header" style="background:linear-gradient(135deg,#0f766e,#14b8a6);">
+          <span style="font-size:26px;">🚀</span>
+          <div><div class="uc-dept">開発者オンボーディング</div><div class="uc-title-sm">Developer Onboarding</div></div>
+        </div>
+        <div class="uc-card-body">
+          <div class="uc-item">
+            <div class="uc-item-name">✦ コードベースQ&A（RAG）</div>
+            <div class="uc-item-desc">リポジトリのコード・ドキュメントをRAGインデックス化 → 「この関数はどこで使われてる？」「認証フローはどう動く？」に自然言語で即答。オンボーディング期間を30%短縮。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ デバッグ診断アシスタント</div>
+            <div class="uc-item-desc">エラーメッセージ・スタックトレースを貼り付け → 原因仮説を3つ＋各仮説の検証手順を提示。「StackOverflowを探し続ける」時間を削減。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ コミットメッセージ生成</div>
+            <div class="uc-item-desc">変更内容（diff）を入力 → Conventional Commits規約に沿ったコミットメッセージを3案生成。チームの規約ルールを学習済みにカスタマイズも可能。</div>
+          </div>
+          <div class="uc-item">
+            <div class="uc-item-name">✦ ローカル環境セットアップガイド生成</div>
+            <div class="uc-item-desc">package.json・docker-compose.yml・READMEをアップロード → OS（Mac/Windows/Linux）別の詳細セットアップ手順書を自動生成。「動かない」を減らす。</div>
+          </div>
+          <div class="uc-tag-row"><span class="uc-tag">textarea/file</span><span class="uc-tag">select（OS/言語）</span><span class="uc-tag">RAG</span><span class="uc-tag easy">難易度：低</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- INSIGHT BOX -->
+  <div style="margin-top:40px;background:rgba(0,180,216,0.07);border:1px solid rgba(0,180,216,0.25);border-radius:var(--radius);padding:24px 28px;">
+    <p style="color:rgba(255,255,255,0.9);font-size:15px;line-height:1.8;">
+      <strong style="color:var(--cyan)">💡 共通パターン：</strong>
+      上記すべてに共通しているのは「<strong style="color:var(--cyan)">入力フォームの定義</strong>（JSON契約）＋<strong style="color:var(--cyan)">AIロジック</strong>（Lambdaなど）＋<strong style="color:var(--cyan)">出力フォーマット</strong>の3つだけでアプリが完結する」こと。
+      源内のアーキテクチャを採用すれば、<strong style="color:white;">どの業務・どの部署向けでも同じパターンで素早く追加できる</strong>。
+      難易度「低」のものは2週間、「中」は1〜2ヶ月、「高」（RAG構築が必要）は2〜3ヶ月が目安。
+    </p>
+  </div>
+
+</section>
+</div>
+
+<!-- TECH EVAL -->
+<div class="bg-white-section">
+<section id="techeval">
+  <div class="section-label">Technical Deep Dive</div>
+  <h2>JSON契約パターンを<em>技術的に評価</em>する</h2>
+  <p class="lead">「JSONを書くだけでUIが生える」は本当か。他の手法と比べて何がうれしくて、何を諦めているのかを正直に整理する。</p>
+
+  <!-- 正体 -->
+  <div style="background:var(--navy);border-radius:var(--radius);padding:28px 32px;margin-bottom:40px;" class="reveal">
+    <div style="font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--cyan);margin-bottom:10px;">WHAT IT REALLY IS</div>
+    <div style="font-size:19px;font-weight:800;color:white;margin-bottom:16px;">本質は「宣言的UI生成」— <span style="color:var(--cyan)">同じ思想は業界に山ほどある</span></div>
+    <p style="font-size:14px;color:rgba(255,255,255,.65);line-height:1.8;max-width:780px;">フォームの見た目・バリデーション・APIリクエストの組み立てを、JSONという設定ファイルで宣言する手法。フロントエンドのコードを書かずに画面が生える。似た思想のツールは昔から存在する——源内が新しいのは「AIアプリに特化してシンプルに振り切った点」。</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;">
+      <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:12px 16px;font-size:13px;color:rgba(255,255,255,.8);">📋 <strong style="color:var(--cyan)">源内 JSON契約</strong><br><span style="font-size:11px;color:rgba(255,255,255,.5);">AIアプリ特化・シンプル</span></div>
+      <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:12px 16px;font-size:13px;color:rgba(255,255,255,.8);">🧩 <strong>React JSON Schema Form</strong><br><span style="font-size:11px;color:rgba(255,255,255,.5);">JSONスキーマからUIを生成</span></div>
+      <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:12px 16px;font-size:13px;color:rgba(255,255,255,.8);">🎨 <strong>Retool / Appsmith</strong><br><span style="font-size:11px;color:rgba(255,255,255,.5);">GUIで設定するノーコード</span></div>
+      <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:12px 16px;font-size:13px;color:rgba(255,255,255,.8);">🤖 <strong>Dify / Flowise</strong><br><span style="font-size:11px;color:rgba(255,255,255,.5);">AIワークフロービルダー</span></div>
+    </div>
+  </div>
+
+  <!-- メリット・デメリット -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:40px;" class="reveal">
+
+    <!-- メリット -->
+    <div style="background:white;border-radius:var(--radius);overflow:hidden;border:1px solid var(--gray-200);">
+      <div style="background:linear-gradient(135deg,var(--green),#34d399);padding:18px 24px;">
+        <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.8);letter-spacing:.08em;">PROS</div>
+        <div style="font-size:18px;font-weight:800;color:white;">メリット</div>
+      </div>
+      <div style="padding:20px 24px;display:flex;flex-direction:column;gap:16px;">
+
+        <div style="display:flex;gap:12px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(16,185,129,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:var(--green);font-weight:800;">1</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;">AIアプリ追加コストがほぼゼロ</div>
+            <div style="font-size:12px;color:var(--gray-600);line-height:1.6;">フロントエンドエンジニア不要。JSONを書ける人なら誰でも新AIアプリを足せる。「新機能を1日で追加」が現実的になる。</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(16,185,129,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:var(--green);font-weight:800;">2</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;">UIの一貫性が自動的に保たれる</div>
+            <div style="font-size:12px;color:var(--gray-600);line-height:1.6;">全アプリが同じコンポーネントでレンダリングされる。デザイン崩れ・UX不統一が構造的に起きない。</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(16,185,129,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:var(--green);font-weight:800;">3</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;">バリデーションがタダでついてくる</div>
+            <div style="font-size:12px;color:var(--gray-600);line-height:1.6;"><code style="background:var(--gray-100);padding:1px 5px;border-radius:3px;font-size:11px;">required: true</code> を書くだけで入力チェックが動く。各アプリで個別実装不要。</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(16,185,129,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:var(--green);font-weight:800;">4</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;">フロントとバックエンドが疎結合</div>
+            <div style="font-size:12px;color:var(--gray-600);line-height:1.6;">genai-webはJSONの「約束」さえ守れば、AIロジック側の言語・クラウドを問わない。AWS/Azure/GCPを混在させられるのはこの設計のおかげ。</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- デメリット -->
+    <div style="background:white;border-radius:var(--radius);overflow:hidden;border:1px solid var(--gray-200);">
+      <div style="background:linear-gradient(135deg,#dc2626,#f87171);padding:18px 24px;">
+        <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.8);letter-spacing:.08em;">CONS</div>
+        <div style="font-size:18px;font-weight:800;color:white;">デメリット</div>
+      </div>
+      <div style="padding:20px 24px;display:flex;flex-direction:column;gap:16px;">
+
+        <div style="display:flex;gap:12px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(239,68,68,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:#dc2626;font-weight:800;">!</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;">8コンポーネントしかない = 表現力に限界</div>
+            <div style="font-size:12px;color:var(--gray-600);line-height:1.6;">「AをチェックしたときだけBを表示」「住所入力で郵便番号を自動補完」など、条件分岐・動的フォームは<strong>作れない</strong>。リッチテキストエディタ・地図選択も不可。</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(239,68,68,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:#dc2626;font-weight:800;">!</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;">クライアントサイドロジックを書けない</div>
+            <div style="font-size:12px;color:var(--gray-600);line-height:1.6;">JSONは「何を表示するか」だけ。「入力値に応じてリアルタイムで何かする」という動きは記述できない。</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(239,68,68,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:#dc2626;font-weight:800;">!</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;">型安全性がない</div>
+            <div style="font-size:12px;color:var(--gray-600);line-height:1.6;">JSONはただの文字列。コンポーネントのtypeに存在しない値を書いても、<strong>ランタイムまでエラーに気づけない</strong>。TypeScriptの恩恵を受けられない。</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:rgba(239,68,68,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:#dc2626;font-weight:800;">!</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;">UIのカスタマイズが効かない</div>
+            <div style="font-size:12px;color:var(--gray-600);line-height:1.6;">全アプリが同じ見た目になる。「このアプリだけボタン色を変えたい」「特定フィールドにツールチップ」などの個別調整は難しい。</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 比較表 -->
+  <h3 style="font-size:20px;font-weight:800;color:var(--navy);margin-bottom:20px;" class="reveal">他の手法との比較</h3>
+  <div style="overflow-x:auto;" class="reveal">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--gray-200);">
+      <thead>
+        <tr style="background:var(--navy);">
+          <th style="padding:14px 16px;text-align:left;color:rgba(255,255,255,.7);font-weight:600;font-size:12px;white-space:nowrap;"></th>
+          <th style="padding:14px 16px;text-align:center;color:var(--cyan);font-weight:800;font-size:13px;white-space:nowrap;">📋 JSON契約<br><span style="font-size:10px;font-weight:400;color:rgba(255,255,255,.5);">（源内）</span></th>
+          <th style="padding:14px 16px;text-align:center;color:white;font-weight:600;font-size:12px;white-space:nowrap;">🤖 Dify / Flowise<br><span style="font-size:10px;font-weight:400;color:rgba(255,255,255,.5);">AIワークフロー</span></th>
+          <th style="padding:14px 16px;text-align:center;color:white;font-weight:600;font-size:12px;white-space:nowrap;">🎨 Retool<br><span style="font-size:10px;font-weight:400;color:rgba(255,255,255,.5);">ノーコードBI</span></th>
+          <th style="padding:14px 16px;text-align:center;color:white;font-weight:600;font-size:12px;white-space:nowrap;">⚡ Streamlit<br><span style="font-size:10px;font-weight:400;color:rgba(255,255,255,.5);">Python UI</span></th>
+          <th style="padding:14px 16px;text-align:center;color:white;font-weight:600;font-size:12px;white-space:nowrap;">🔧 フルスクラッチ<br><span style="font-size:10px;font-weight:400;color:rgba(255,255,255,.5);">React + API</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:12px 16px;font-weight:600;color:var(--navy);background:var(--gray-100);">初期開発速度</td>
+          <td style="padding:12px 16px;text-align:center;background:rgba(16,185,129,.08);font-weight:700;color:var(--green);">◎ 最速</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">◎</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">○</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">○</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--orange);">△ 遅い</td>
+        </tr>
+        <tr style="background:var(--gray-100);">
+          <td style="padding:12px 16px;font-weight:600;color:var(--navy);">UI自由度</td>
+          <td style="padding:12px 16px;text-align:center;background:rgba(239,68,68,.06);font-weight:700;color:#dc2626;">△ 8種のみ</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--orange);">△</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">○</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--orange);">△</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">◎ 無制限</td>
+        </tr>
+        <tr>
+          <td style="padding:12px 16px;font-weight:600;color:var(--navy);background:var(--gray-100);">複雑なAIフロー対応</td>
+          <td style="padding:12px 16px;text-align:center;background:rgba(239,68,68,.06);font-weight:700;color:#dc2626;">× 不可</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">◎ 得意</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--orange);">△</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--orange);">△</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">◎</td>
+        </tr>
+        <tr style="background:var(--gray-100);">
+          <td style="padding:12px 16px;font-weight:600;color:var(--navy);">社内インフラ統合</td>
+          <td style="padding:12px 16px;text-align:center;background:rgba(16,185,129,.08);font-weight:700;color:var(--green);">◎ 深く統合可</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--orange);">△</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">○</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--orange);">△</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">◎</td>
+        </tr>
+        <tr>
+          <td style="padding:12px 16px;font-weight:600;color:var(--navy);background:var(--gray-100);">ベンダー依存</td>
+          <td style="padding:12px 16px;text-align:center;background:rgba(16,185,129,.08);font-weight:700;color:var(--green);">なし（MIT）</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--orange);">あり</td>
+          <td style="padding:12px 16px;text-align:center;color:#dc2626;">強い</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">なし</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">なし</td>
+        </tr>
+        <tr style="background:var(--gray-100);">
+          <td style="padding:12px 16px;font-weight:600;color:var(--navy);">月額コスト</td>
+          <td style="padding:12px 16px;text-align:center;background:rgba(16,185,129,.08);font-weight:700;color:var(--green);">無料</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">無料〜有料</td>
+          <td style="padding:12px 16px;text-align:center;color:#dc2626;">高い</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">無料</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--gray-600);">開発コスト</td>
+        </tr>
+        <tr>
+          <td style="padding:12px 16px;font-weight:600;color:var(--navy);background:var(--gray-100);">エンジニア不要か</td>
+          <td style="padding:12px 16px;text-align:center;background:rgba(245,158,11,.08);font-weight:700;color:var(--orange);">△ JSON知識要</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">◎ GUI操作</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">◎ GUI操作</td>
+          <td style="padding:12px 16px;text-align:center;color:#dc2626;">× Python要</td>
+          <td style="padding:12px 16px;text-align:center;color:#dc2626;">× 専業必要</td>
+        </tr>
+        <tr style="background:var(--gray-100);">
+          <td style="padding:12px 16px;font-weight:600;color:var(--navy);">本番運用実績</td>
+          <td style="padding:12px 16px;text-align:center;background:rgba(16,185,129,.08);font-weight:700;color:var(--green);">◎ 政府18万人</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">○</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">◎</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--orange);">△ PoC向け</td>
+          <td style="padding:12px 16px;text-align:center;color:var(--green);">◎</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 向き不向き -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px;" class="reveal">
+    <div style="background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.25);border-radius:var(--radius);padding:24px 28px;">
+      <div style="font-size:14px;font-weight:800;color:var(--green);margin-bottom:16px;">✅ これなら向いている</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--gray-800);">
+          <span style="color:var(--green);flex-shrink:0;">▶</span>
+          <span>入力フォームが<strong>2〜8フィールド程度のシンプルな社内AIツール</strong></span>
+        </div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--gray-800);">
+          <span style="color:var(--green);flex-shrink:0;">▶</span>
+          <span>同じパターンのAIアプリを<strong>大量に追加していく運用</strong>（10本・20本規模）</span>
+        </div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--gray-800);">
+          <span style="color:var(--green);flex-shrink:0;">▶</span>
+          <span>社内認証・テナント管理と<strong>深く統合したいケース</strong></span>
+        </div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--gray-800);">
+          <span style="color:var(--green);flex-shrink:0;">▶</span>
+          <span>UXの磨きよりも<strong>スピードと統一性を優先したい</strong>社内ツール</span>
+        </div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--gray-800);">
+          <span style="color:var(--green);flex-shrink:0;">▶</span>
+          <span>Delightの場合：<strong>社員向け業務AIアプリ群の土台</strong>としてそのまま使える</span>
+        </div>
+      </div>
+    </div>
+    <div style="background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.2);border-radius:var(--radius);padding:24px 28px;">
+      <div style="font-size:14px;font-weight:800;color:#dc2626;margin-bottom:16px;">❌ これには向かない</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--gray-800);">
+          <span style="color:#dc2626;flex-shrink:0;">▶</span>
+          <span><strong>外部顧客向けのプロダクト</strong>（UXの自由度・ブランディングが必要）</span>
+        </div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--gray-800);">
+          <span style="color:#dc2626;flex-shrink:0;">▶</span>
+          <span>「Aを選んだらBが出る」のような<strong>複雑な条件分岐・マルチステップフロー</strong></span>
+        </div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--gray-800);">
+          <span style="color:#dc2626;flex-shrink:0;">▶</span>
+          <span>地図選択・リッチテキスト・日付範囲など<strong>特殊なUIコンポーネント</strong>が必要な場合</span>
+        </div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--gray-800);">
+          <span style="color:#dc2626;flex-shrink:0;">▶</span>
+          <span>LLMチェーン・エージェント・ツール呼び出しなど<strong>複雑なAIワークフロー</strong>（→Difyが優位）</span>
+        </div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--gray-800);">
+          <span style="color:#dc2626;flex-shrink:0;">▶</span>
+          <span>Delightの場合：<strong>外部SaaS顧客向けの対面UI</strong>は別途フルスクラッチが必要</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 一言まとめ -->
+  <div style="margin-top:32px;background:var(--navy);border-radius:var(--radius);padding:28px 32px;text-align:center;" class="reveal">
+    <div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--cyan);margin-bottom:12px;">BOTTOM LINE</div>
+    <div style="font-size:20px;font-weight:800;color:white;line-height:1.5;">
+      「<span style="color:var(--cyan)">スピードと統一性</span>のために、<span style="color:#f87171;">UIの自由度</span>を意図的に捨てたトレードオフ」<br>
+      <span style="font-size:15px;color:rgba(255,255,255,.6);font-weight:400;">社内業務ツール・行政システムには最適解に近い。外部向けSaaSの顧客対面部分には使わない。</span>
+    </div>
+  </div>
+
+</section>
+</div>
+
+<!-- ROADMAP -->
+<div class="bg-white-section">
+<section id="roadmap">
+  <div class="section-label">6-Month Roadmap</div>
+  <h2><em>6ヶ月</em>ロードマップ</h2>
+  <p class="lead">短期3本で月20万円を削減しながらスキルDBを構築、中期3本でSaaS収益源を作る。アプリ間の依存関係を把握してから着手すること。</p>
+
+  <div class="roadmap-phases reveal">
+    <div class="phase-block">
+      <div class="phase-header ph1">
+        <div class="phase-num">PHASE 1</div>
+        <div class="phase-title">即ROIを取る</div>
+        <div class="phase-period">〜 2ヶ月 | 月20万円削減</div>
+      </div>
+      <div class="phase-items">
+        <div class="phase-item">
+          <div class="phase-item-icon">📄</div>
+          <div class="phase-item-content">
+            <h4>① スキルシート・職務経歴書ジェネレーター</h4>
+            <p>最優先。60分→10分。後続のスキルDBの基盤にもなる。</p>
+            <div class="phase-item-meta">
+              <span class="meta-tag" style="color: var(--green); border-color: var(--green);">2週間PoC</span>
+              <span class="meta-tag" style="color: var(--blue); border-color: var(--blue);">Claude API + Vercel</span>
+            </div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-item-icon">🎙️</div>
+          <div class="phase-item-content">
+            <h4>② 面談議事録の自動要約・スキル抽出</h4>
+            <p>①のスキルDBと連携。マッチングAIの前提条件を構築する。</p>
+            <div class="phase-item-meta">
+              <span class="meta-tag" style="color: var(--green); border-color: var(--green);">3週間</span>
+              <span class="meta-tag" style="color: var(--orange); border-color: var(--orange);">①着手後すぐ並走</span>
+            </div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-item-icon">✍️</div>
+          <div class="phase-item-content">
+            <h4>③ 顧客向け文書トンマナチェッカー</h4>
+            <p>最軽量。1週間で全社展開できる即効アプリ。</p>
+            <div class="phase-item-meta">
+              <span class="meta-tag" style="color: var(--green); border-color: var(--green);">1週間</span>
+              <span class="meta-tag" style="color: var(--gray-600); border-color: var(--gray-600);">②と並走</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-block">
+      <div class="phase-header ph2">
+        <div class="phase-num">PHASE 2</div>
+        <div class="phase-title">SaaS収益源を作る</div>
+        <div class="phase-period">3〜6ヶ月 | ARR 200〜500万円</div>
+      </div>
+      <div class="phase-items">
+        <div class="phase-item">
+          <div class="phase-item-icon">⚖️</div>
+          <div class="phase-item-content">
+            <h4>① 契約書条項リスクチェッカー</h4>
+            <p>lawsy-custom-bq（GCP BigQuery RAG）をそのまま流用。SaaSでARR 100万円/6ヶ月。</p>
+            <div class="phase-item-meta">
+              <span class="meta-tag" style="color: var(--purple); border-color: var(--purple);">6週間</span>
+              <span class="meta-tag" style="color: var(--purple); border-color: var(--purple);">SaaS化あり</span>
+            </div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-item-icon">🔍</div>
+          <div class="phase-item-content">
+            <h4>② 過去案件・提案書ナレッジ検索RAG</h4>
+            <p>AWS query-expansion-RAGテンプレートを流用。営業勝率+10〜20%。</p>
+            <div class="phase-item-meta">
+              <span class="meta-tag" style="color: var(--purple); border-color: var(--purple);">4週間</span>
+              <span class="meta-tag" style="color: var(--blue); border-color: var(--blue);">AWS CDK流用</span>
+            </div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-item-icon">🤝</div>
+          <div class="phase-item-content">
+            <h4>③ SES要員マッチングAI（収益性予測付き）</h4>
+            <p>短期①のスキルDBが前提。稼働率+3〜5%、月額+45〜75万円。</p>
+            <div class="phase-item-meta">
+              <span class="meta-tag" style="color: var(--purple); border-color: var(--purple);">6週間</span>
+              <span class="meta-tag" style="color: var(--orange); border-color: var(--orange);">短期①に依存</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline-strip reveal">
+    <h3>開発タイムライン（6ヶ月）</h3>
+    <div class="tl-header">
+      <div></div>
+      <div class="tl-header-item">Month 1</div>
+      <div class="tl-header-item">Month 2</div>
+      <div class="tl-header-item">Month 3</div>
+      <div class="tl-header-item">Month 4</div>
+      <div class="tl-header-item">Month 5</div>
+      <div class="tl-header-item">Month 6</div>
+    </div>
+
+    <div class="tl-row">
+      <div class="tl-label">① スキルシート生成</div>
+      <div class="tl-cell active" style="background: linear-gradient(90deg, #10b981, #34d399);"><div class="tl-section-label" style="font-size:10px;">PoC</div></div>
+      <div class="tl-cell active" style="background: #10b981;"><div class="tl-section-label" style="font-size:10px;">全社展開</div></div>
+      <div class="tl-cell active" style="background: rgba(16,185,129,0.3);"></div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell inactive"></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">② 面談議事録要約</div>
+      <div class="tl-cell active" style="background: rgba(30,110,200,0.25);"></div>
+      <div class="tl-cell active" style="background: linear-gradient(90deg, #1e6ec8, #3b8fe8);"><div class="tl-section-label" style="font-size:10px;">PoC→展開</div></div>
+      <div class="tl-cell active" style="background: rgba(30,110,200,0.3);"></div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell inactive"></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">③ トンマナチェッカー</div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell active" style="background: linear-gradient(90deg, #f59e0b, #fbbf24);"><div class="tl-section-label" style="font-size:10px;">1週間</div></div>
+      <div class="tl-cell active" style="background: rgba(245,158,11,0.3);"></div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell inactive"></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">④ 契約書RAGチェッカー</div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell active" style="background: linear-gradient(90deg, #8b5cf6, #a78bfa);"><div class="tl-section-label" style="font-size:10px;">PoC</div></div>
+      <div class="tl-cell active" style="background: #8b5cf6;"><div class="tl-section-label" style="font-size:10px;">社内展開</div></div>
+      <div class="tl-cell active" style="background: rgba(139,92,246,0.7);"><div class="tl-section-label" style="font-size:10px;">SaaS β</div></div>
+      <div class="tl-cell inactive"></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">⑤ ナレッジ検索RAG</div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell active" style="background: linear-gradient(90deg, #6366f1, #818cf8);"><div class="tl-section-label" style="font-size:10px;">PoC</div></div>
+      <div class="tl-cell active" style="background: rgba(99,102,241,0.7);"><div class="tl-section-label" style="font-size:10px;">展開</div></div>
+      <div class="tl-cell inactive"></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">⑥ マッチングAI</div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell inactive"></div>
+      <div class="tl-cell active" style="background: rgba(239,68,68,0.2);"></div>
+      <div class="tl-cell active" style="background: linear-gradient(90deg, #ef4444, #f87171);"><div class="tl-section-label" style="font-size:10px;">PoC</div></div>
+      <div class="tl-cell active" style="background: rgba(239,68,68,0.6);"><div class="tl-section-label" style="font-size:10px;">展開</div></div>
+      <div class="tl-cell active" style="background: rgba(239,68,68,0.4);"></div>
+    </div>
+  </div>
+
+  <!-- Impact Numbers -->
+  <div class="impact-row" style="margin-top: 32px;">
+    <div class="impact-card reveal">
+      <div class="impact-num" style="color: var(--green)">月20万円</div>
+      <div class="impact-label">Phase 1 完了時のコスト削減</div>
+      <div class="impact-note">年間1,800時間 × 時間単価3,000円で換算。スキルシート・面談・文書チェック合計。</div>
+    </div>
+    <div class="impact-card reveal">
+      <div class="impact-num" style="color: var(--purple)">ARR 100万円</div>
+      <div class="impact-label">契約書チェッカーSaaS（6ヶ月後）</div>
+      <div class="impact-note">スタンダードプラン（29,800円/月）×30社の目標。SES・中堅SIが主要顧客。</div>
+    </div>
+    <div class="impact-card reveal">
+      <div class="impact-num" style="color: var(--blue)">ARR 500万円</div>
+      <div class="impact-label">全SaaS展開時（12ヶ月後）</div>
+      <div class="impact-note">契約書チェッカー + マッチングAIのホワイトレーベル展開を合わせた試算。</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- TECH -->
+<div class="bg-gray-section">
+<section>
+  <div class="section-label">Tech Stack</div>
+  <h2>技術選定：<em>流用できるもの</em>と注意点</h2>
+  <p class="lead">源内から流用できる技術と、Delight固有の事情で注意すべき点を整理した。</p>
+
+  <div class="tech-grid reveal">
+    <div class="tech-card">
+      <div class="tech-icon">📋</div>
+      <div>
+        <h4>JSON契約パターン</h4>
+        <p>AIアプリのUI-API繋ぎに採用。源内で実証済み。ノーコードでアプリ追加可能。<strong style="color: var(--green)">→ そのまま流用</strong></p>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">☁️</div>
+      <div>
+        <h4>AWS CDK + Lambda + DynamoDB</h4>
+        <p>バックエンド基盤。源内のCDKスタックをそのまま使用可能。<strong style="color: var(--green)">→ clone済みで動かせる</strong></p>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🔐</div>
+      <div>
+        <h4>Amazon Cognito + SAML</h4>
+        <p>エンタープライズ品質の認証。SaaS展開でマルチテナントに対応済み。<strong style="color: var(--green)">→ SaaS化に最適</strong></p>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🤖</div>
+      <div>
+        <h4>Claude API（Anthropic）</h4>
+        <p>Delightの既存スタック。コスト優位。源内のBedrock部分を置き換えて使用。<strong style="color: var(--green)">→ 既存資産活用</strong></p>
+      </div>
+    </div>
+    <div class="tech-card" style="border-color: var(--orange);">
+      <div class="tech-icon">⚠️</div>
+      <div>
+        <h4>GCP BigQuery RAG</h4>
+        <p>契約書チェッカーはGCP必須。DeightがAWS/Azure中心なら<strong style="color: var(--orange)">移植コストを考慮すること</strong></p>
+      </div>
+    </div>
+    <div class="tech-card" style="border-color: var(--orange);">
+      <div class="tech-icon">⚠️</div>
+      <div>
+        <h4>PDF生成（Lambda）</h4>
+        <p>Lambdaのコールドスタート遅延に注意。<strong style="color: var(--orange)">ECS Fargateへの移行も検討</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- NEXT ACTIONS -->
+<div class="bg-white-section">
+<section id="actions">
+  <div class="section-label">Next Actions</div>
+  <h2>今すぐ<em>動けること</em></h2>
+  <p class="lead">3段階に分けてアクションを整理した。「今すぐ」の2件を今週中に着手すれば、1ヶ月後には最初のAIアプリが動いている状態になる。</p>
+
+  <div class="actions-grid reveal">
+    <div class="action-col">
+      <div class="action-header now">
+        <span>⚡</span>
+        <div>
+          <div style="font-size: 11px; opacity: 0.85;">今すぐ（1週間以内）</div>
+          <div>即日着手</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div>App-1（スキルシート生成）のPoC着手。<strong>docs/07</strong>の仕様書をエンジニアにアサイン。Claude API + Vercel Functionsで最小構成から始める。</div>
+      </div>
+      <div class="action-item">
+        <div>スキルDBの設計。App-2と連携するために、エンジニアのスキルをどこにどのフォーマットで持つか決める（Supabase推奨）。</div>
+      </div>
+      <div class="action-item">
+        <div><strong>docs/05</strong>の契約書RAG設計書を山中氏がレビュー。中期①の着手判断に必要な情報がすべて揃っている。</div>
+      </div>
+    </div>
+
+    <div class="action-col">
+      <div class="action-header month1">
+        <span>📅</span>
+        <div>
+          <div style="font-size: 11px; opacity: 0.85;">1ヶ月以内</div>
+          <div>軌道に乗せる</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div>App-1のステージング動作確認。実際のエンジニア5名でテスト・フィードバック収集。KPI「10分以内に生成」を検証する。</div>
+      </div>
+      <div class="action-item">
+        <div>App-2（面談議事録要約）の開発着手。App-1のスキルDB設計が固まり次第、並走で開始。</div>
+      </div>
+      <div class="action-item">
+        <div>genai-webの社内デプロイ検討。AWSアカウント・IAM設定が必要。<strong>docs/01</strong>参照。</div>
+      </div>
+    </div>
+
+    <div class="action-col">
+      <div class="action-header month3">
+        <span>🎯</span>
+        <div>
+          <div style="font-size: 11px; opacity: 0.85;">3ヶ月以内</div>
+          <div>SaaS路線を決める</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div>契約書RAG（<strong>docs/05</strong>）のPoC。GCP BigQuery RAGをSES契約書に転用。社内10件の契約書でまず試す。</div>
+      </div>
+      <div class="action-item">
+        <div>SaaS収益化の具体設計。App-3（マッチングAI）の外部販売モデル・価格設定を決定。スタンダードプラン29,800円/月で30社が現実的目標。</div>
+      </div>
+      <div class="action-item">
+        <div>エンジニア1名のAIアプリ専任アサインを検討。Phase 2以降の並走開発に必要。</div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- SUMMARY -->
+<div class="bg-navy-section">
+<section>
+  <div class="summary-box">
+    <div class="section-label" style="color: var(--cyan)">Summary</div>
+    <h2 style="color: white; margin-bottom: 12px;">まとめ</h2>
+    <p class="lead" style="color: rgba(255,255,255,0.6); margin-bottom: 36px;">この調査で明らかになった最重要の事実</p>
+    <div class="summary-points">
+      <div class="summary-point">
+        <div class="sp-icon">🏛</div>
+        <p>源内は「政府品質のAIアプリ基盤をゼロから作らずに使える宝の山」。認証・マルチテナント・非同期処理・マルチクラウド対応がすべて実装済みで、<strong>Delightは業務AIロジックだけに集中できる。</strong></p>
+      </div>
+      <div class="summary-point">
+        <div class="sp-icon">📋</div>
+        <p>JSON契約パターンを採用すれば、<strong>新しいAIアプリの追加が1日単位で可能</strong>になる。フォームUI実装工数がほぼゼロになるため、アイデア → PoC → 展開のサイクルが劇的に短縮される。</p>
+      </div>
+      <div class="summary-point">
+        <div class="sp-icon">💰</div>
+        <p>Phase 1（2ヶ月）で<strong>月20万円のコスト削減</strong>、Phase 2（6ヶ月）で<strong>ARR 200〜500万円のSaaS収益</strong>を目指す。最初のステップはApp-1（スキルシート生成）のPoC着手。</p>
+      </div>
+      <div class="summary-point">
+        <div class="sp-icon">⚡</div>
+        <p><strong>今週やること：</strong>docs/07の仕様書をエンジニアにアサインしてApp-1のPoC開始。2週間でPoCが動く。それだけで月7.5万円の削減インパクトが生まれる。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>ガバメントAI「源内（GenAI）」調査報告 — Delight株式会社 社内共有用 | 2026-04-27 作成</p>
+  <p style="margin-top: 6px;">詳細設計書：docs/01〜07 を参照 | リポジトリ：repos/genai-web, repos/genai-ai-api</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Tab switcher
+  function switchTab(btn, target) {
+    document.querySelectorAll('.uc-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.uc-panel').forEach(p => p.style.display = 'none');
+    document.getElementById('tab-' + target).style.display = 'block';
+  }
+
+  // Active nav
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav ul li a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.background = a.getAttribute('href') === '#' + current
+        ? 'rgba(255,255,255,0.12)' : '';
+      a.style.color = a.getAttribute('href') === '#' + current
+        ? 'white' : '';
+    });
+  });
+</script>
+</body>
+</html>
